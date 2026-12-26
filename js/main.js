@@ -59,7 +59,7 @@ const pose={
   const c=R(ax),m=c.left+c.width/2,w=Math.max(c.width/2-5,24);return[x-5,y,x+5,y,m+w,q.top+1,m-w,q.top+1,1,1,1]},
  list(){return rest()},
  books(){return rest()},
- lecture(){const r=R(E.stage),s=small(),h=s?R(E.say).top-r.top+6:r.height*.94,k=(s?.2:.17)*W/h,x=(f,y)=>W*f-(y-r.top)*k,[f,g]=s?[.6,1.02]:[.27,.45],t=Math.max(-60,r.top+h*.05),u=Math.max(-60,r.top+h*.01),b=r.top+h;return[x(f,t),t,x(g,u),u,x(g,b),b,x(f,b),b,1,1,0]},
+ lecture(){const r=R(E.stage),s=small();if(s){const y=R(E.say).top-6;return[-60,y+7,-60,y,W+60,y-26,W+60,y-6,1,1,1]}const h=s?R(E.say).top-r.top+6:r.height*.94,k=(s?.2:.17)*W/h,x=(f,y)=>W*f-(y-r.top)*k,[f,g]=[.93,1.1],t=Math.max(-60,r.top+h*.05),u=Math.max(-60,r.top+h*.01),b=r.top+h;return[x(f,t),t,x(g,u),u,x(g,b),b,x(f,b),b,1,1,0]},
  topics(k='topics'){const b=act[k],r=b?R(b):{top:H*.4,height:76,bottom:H*.4+76},c=r.top+r.height/2,f=small()?.47:.36;
   return b&&b===hover?[-60,r.bottom,-60,r.top,W+40,c-r.height*f,W+40,c+r.height*f,1,1,1]:[-60,r.bottom+1.5,-60,r.bottom-2.5,W+40,r.bottom-1.5,W+40,r.bottom+.5,1,1,1]},
  big(){const b=act.big;if(small()&&b){const q=R($('.bar',b)),e=q.left+q.width*b.style.getPropertyValue('--n')/500;return[-60,q.bottom,-60,q.top,e,q.top,e-5,q.bottom,1,1,1]}
