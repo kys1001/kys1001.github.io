@@ -56,7 +56,7 @@ html.js .yr:not(.open) .x,html.js .cols:not(.open) .x{display:none}html.js .list
 .hero__photo,.hero__front img{width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(#000 84%,#0000 99%);mask:linear-gradient(#000 84%,#0000 99%)}
 .hero__front{z-index:3;pointer-events:none}.hero__front img{width:100%;height:100%}
 .hero h1{position:absolute;left:var(--m);bottom:144px;color:#fff}
-.name{display:flex;font-family:var(--d);font-weight:560;font-size:calc((708*var(--u) + var(--shift) - var(--m) + 1.6vw)/2.6);line-height:.98;letter-spacing:-.05em;margin-left:-.045em;will-change:transform}
+.name{display:flex;font-family:var(--d);font-weight:560;font-size:calc((668*var(--u) + var(--shift) - var(--m) + 1.6vw)/2.6);line-height:.98;letter-spacing:-.05em;margin-left:-.045em;will-change:transform}
 .name>span{display:block}
 .en{position:absolute;left:.1em;bottom:calc(100% + 14px);font-family:var(--d);font-size:clamp(20px,1.9vw,30px);font-weight:400;letter-spacing:-.01em;white-space:nowrap}
 .hero__row{z-index:4;position:absolute;left:var(--m);right:var(--m);bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;color:#fff}
@@ -250,3 +250,5 @@ footer{flex-direction:column;gap:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 @media (forced-colors:active){#beam{display:none}}
 @media print{#beam,.nav,.dock{display:none}}
+/* portrait tablet: keep the photo and its text on one screen */
+@media (min-width:601px) and (max-width:900px){:root{--u:calc(100vw/640)}.hero__stage{left:calc(-620*var(--u))}.slab{aspect-ratio:4/3}.slab img{object-position:50% 20%}.stagebox{height:78vw}.stagebox img{object-position:0 0}.low{aspect-ratio:1/.8}.low img{object-position:50% 55%}}
