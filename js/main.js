@@ -44,7 +44,7 @@ function size(){W=root.clientWidth;H=innerHeight;const ch=cv.clientHeight||H;dpr
 const act={};let pick=null,row=null,px=0,py=0,intro=calm?1:0;
 const lean=(r,l,s)=>{ // extend the slanted sides of a frame to the edges of the screen
  const k=l*r.width/r.height,x=y=>r.left+l*r.width-(y-r.top)*k,yb=H+40;return[x(-40),-40,x(-40)+s,-40,x(yb)+s,yb,x(yb),yb]};
-const E={top:$('#top'),works:$('#works'),slab:$('#slab'),read:$('#read'),stage:$('#lecture'),hall:$('#phead'),field:$('#field'),low:$('#low'),say:$('.lecture__t'),end:$('#contact'),shelf:$('#shelf'),list:$('#list')};
+const E={top:$('#top'),works:$('#works'),slab:$('#slab'),read:$('#read'),stage:$('#lecture'),hall:$('#phead'),field:$('#field'),low:$('#low'),talk:$('#talk'),say:$('.lecture__t'),end:$('#contact'),shelf:$('#shelf'),list:$('#list')};
 // plain reading sections: the light waits on the page margin, clear of the text
 const rest=()=>small()?[W-9,-20,W-4,-20,W-8,H+20,W-14,H+20,1,1,.9]:[W-22,-20,W-13,-20,W-25,H+20,W-37,H+20,1,1,.9];
 const axis={};$$('.axis span').forEach(s=>axis[s.dataset.y]=s);
@@ -69,21 +69,22 @@ const pose={
  places(){return rest()},
  courses(){return rest()},
  media(){return rest()},
+ openchat(){if(small())return rest();const r=R(E.talk);return[...lean(r,.62,r.width*.42),1,1,.9]},
  contact(){const r=R(E.low);if(small()){const y=r.top,t=Math.max(-100,R(E.end).top);return[-20,t+W*.1,W+20,t,W+20,y+2,-20,y+r.height*.13+2,1,1,1]}
   const x=y=>r.left+.17*r.width-(y-r.top)*.17*r.width/r.height;const t=Math.max(-100,R(E.end).top);return[-60,t+W*.035,x(t)+1,t,x(H+40)+1,H+40,-60,H+40,1,1,1]}
 };
 // run both ends well past the screen so a turning beam never shows a cut end
 const ext=(q,f=.4,g=.6)=>{const w0=Math.hypot(q[0]-q[2],q[1]-q[3]),w1=Math.hypot(q[4]-q[6],q[5]-q[7]);if(w0<w1)f=Math.min(f,.8*w0/(w1-w0));else if(w1<w0)g=Math.min(g,.8*w1/(w0-w1));
  const [ax,ay,bx,by,cx,cy,dx,dy]=q;return[ax+(ax-dx)*f,ay+(ay-dy)*f,bx+(bx-cx)*f,by+(by-cy)*f,cx+(cx-bx)*g,cy+(cy-by)*g,dx+(dx-ax)*g,dy+(dy-ay)*g,q[8],q[9],q[10]]};
-for(const k of['list','books','press','places','courses','media']){const f=pose[k];pose[k]=()=>ext(f())}
-const zones=['top','about','research','works','list','books','lecture','topics','press','big','plist','places','courses','media','contact'].map(id=>({id,el:$('#'+(id==='big'?'big5':id))}));
+for(const k of['list','books','press','places','courses','media','openchat']){const f=pose[k];pose[k]=()=>ext(f())}
+const zones=['top','about','research','works','list','books','lecture','topics','press','big','plist','places','courses','media','openchat','contact'].map(id=>({id,el:$('#'+(id==='big'?'big5':id))}));
 let cur=null,lastY=scrollY,tops=[],zw=1;
 const measure=()=>{tops=zones.map(z=>R(z.el).top+scrollY)};
 new ResizeObserver(()=>measure()).observe(document.body);
 // screen heights between which the light leaves the previous section and lands on this one
 const win=id=>({works:small()?[.82,.5]:[.6,.25],list:[.34,.04],lecture:[.62,.25],topics:[.74,.52],press:[.6,.2],big:[.66,.42],plist:[.6,.4],places:[.7,.4]}[id]||[.82,.4]);
 // between these the light goes out and comes back, so it never rests on something it does not mean
-const CUT=/^(works|list|lecture|topics|big|plist|places|contact)$/;
+const CUT=/^(works|list|lecture|topics|big|plist|places|openchat|contact)$/;
 function target(){
  const y=scrollY;let i=0;for(let k=1;k<zones.length;k++){const v=win(zones[k].id);if(tops[k]-y<H*(calm?(v[0]+v[1])/2:v[0]))i=k}
  zid=zones[i].id;zw=1;const hk=hover&&Object.keys(sets).find(k=>sets[k].includes(hover));if(hk){zid=hk;return{q:pose[hk](),id:hk}}
@@ -93,7 +94,7 @@ function target(){
 function draw(t){
  const y=scrollY,dy=y-lastY;lastY=y;readRow();let T=target();if(calm){readRow();T=target()}
  if(!cur||calm)cur=T.q.slice();
- else{const k=.17;for(let i=0;i<11;i++){if(i<8&&i%2&&/works|topics|press|big|plist|about|research|lecture|contact|top/.test(T.id))cur[i]-=dy;cur[i]+=(T.q[i]-cur[i])*k}}
+ else{const k=.17;for(let i=0;i<11;i++){if(i<8&&i%2&&/works|topics|press|big|plist|about|research|lecture|openchat|contact|top/.test(T.id))cur[i]-=dy;cur[i]+=(T.q[i]-cur[i])*k}}
  if(ok){gl.uniform2f(U.uR,cv.width,cv.height);gl.uniform1f(U.uD,dpr);gl.uniform2fv(U.uQ,cur.slice(0,8));gl.uniform3f(U.uK,cur[8],cur[9],cur[10]);gl.uniform1f(U.uT,calm?4:t/1000);gl.uniform1f(U.uM,calm?0:y*.12);gl.drawArrays(gl.TRIANGLES,0,3)}
  else{const c=cur;cv.style.clipPath=`polygon(${c[0]}px ${c[1]}px,${c[2]}px ${c[3]}px,${c[4]}px ${c[5]}px,${c[6]}px ${c[7]}px)`;cv.style.opacity=c[8]}}
 
@@ -150,7 +151,7 @@ function go(el,off=0){const y=el===document.body?0:R(el).top+scrollY+off;lenis?l
 $$('a[href^="#"]').forEach(a=>{if(a===rd.l)return;a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();if(toc.open){toc.close();lenis&&lenis.start()}go(t);history.replaceState(null,'',a.getAttribute('href'));if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})})});
 function chrome(id){const y=scrollY;if(Math.abs(y-ny)>6){nav.classList.toggle('up',y>ny&&y>30);ny=y}nav.classList.toggle('solid',y>30);nav.classList.toggle('past',y>H*.72);
  dock.classList.toggle('on',nav.classList.contains('up')&&y>H*.6);
- const m={works:'works',list:'works',topics:'lecture',big:'press',plist:'press',places:'press',courses:'lecture'}[id]||id,v={list:'works',lecture:'topics',big:'press',plist:'press'}[id]||id;
+ const m={works:'works',list:'works',topics:'lecture',big:'press',plist:'press',places:'press',courses:'lecture',openchat:'media'}[id]||id,v={list:'works',lecture:'topics',big:'press',plist:'press'}[id]||id;
  links.forEach(a=>a.getAttribute('href')==='#'+m?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  tl.forEach(a=>{const on=a.getAttribute('href')==='#'+v;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on)where.textContent=a.textContent})}
 
@@ -180,6 +181,7 @@ document.fonts.ready.then(()=>{
  const tl=G.timeline({scrollTrigger:{trigger:field,start:'top 84%',once:true}});
  tl.fromTo('.pt .ray',{clipPath:'inset(0% -9px 100% -9px)'},{clipPath:'inset(0% -9px 0% -9px)',duration:.9,ease:'expo.out',stagger:{each:.014}},0).from('.pt>.g',{autoAlpha:0,duration:.3,stagger:{each:.014},clearProps:'opacity,visibility'},.22);
  tl.eventCallback('onComplete',()=>G.set('.pt .ray',{clearProps:'clipPath'}));
+ G.from('.talk li,.qr',{autoAlpha:0,y:34,duration:.8,stagger:.13,ease:'expo.out',clearProps:'all',scrollTrigger:{trigger:'#talk',start:'top 78%',once:true}});
  G.fromTo('.vol',{'--ry':'26deg'},{'--ry':'-10deg',ease:'none',stagger:.02,scrollTrigger:{trigger:'#shelf',start:'top bottom',end:'bottom top',scrub:.6}});
  G.fromTo('.stagebox img',{yPercent:-7},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#lecture',start:'top bottom',end:'bottom top',scrub:true}});
  mm.add('(min-width:901px)',()=>{G.to('.hero__stage',{yPercent:9,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}});G.to('.hero h1',{yPercent:-14,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}})});
