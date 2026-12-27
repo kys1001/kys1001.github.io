@@ -44,14 +44,12 @@ function size(){W=root.clientWidth;H=innerHeight;const ch=cv.clientHeight||H;dpr
 const act={};let pick=null,row=null,px=0,py=0,intro=calm?1:0;
 const lean=(r,l,s)=>{ // extend the slanted sides of a frame to the edges of the screen
  const k=l*r.width/r.height,x=y=>r.left+l*r.width-(y-r.top)*k,yb=H+40;return[x(-40),-40,x(-40)+s,-40,x(yb)+s,yb,x(yb),yb]};
-const E={top:$('#top'),works:$('#works'),slab:$('#slab'),read:$('#read'),stage:$('#lecture'),hall:$('#phead'),field:$('#field'),low:$('#low'),talk:$('#talk'),say:$('.lecture__t'),end:$('#contact'),shelf:$('#shelf'),list:$('#list')};
+const E={top:$('#top'),works:$('#works'),slab:$('#slab'),read:$('#read'),stage:$('#lecture'),hall:$('#phead'),field:$('#field'),low:$('#low'),hp:$('#hp'),talk:$('#talk'),say:$('.lecture__t'),end:$('#contact'),shelf:$('#shelf'),list:$('#list')};
 // plain reading sections: the light waits on the page margin, clear of the text
 const rest=()=>small()?[W-9,-20,W-4,-20,W-8,H+20,W-14,H+20,1,1,.9]:[W-22,-20,W-13,-20,W-25,H+20,W-37,H+20,1,1,.9];
 const axis={};$$('.axis span').forEach(s=>axis[s.dataset.y]=s);
 const pose={
- top(){const r=R(E.top);if(small()){const y=r.top;return ext([-10,y+H*.575,-10,y+H*.46,W+10,y+H*.70,W+10,y+H*.90,.95,1,.4],.35,.9)}
-  const u=Math.max(W/1344,H/756),sx=Math.min(0,W-1190*u),X=x=>sx+x*u+px*10,Yy=v=>r.top+v*u+py*8,o=mix(.04,1,intro);
-  return[X(-60),Yy(mix(150,-8,o)),X(mix(60,318,o)),Yy(-20),X(1400),Yy(mix(560,459,o)),X(1250),Yy(mix(640,976,o)),.66,14,.04]},
+ top(){const r=R(E.top);return[W*.8,r.top-40,W*.9,r.top-40,W*.7,r.top+H,W*.6,r.top+H,0,1,0]},
  about(){const r=R(E.slab),q=lean(r,.2,r.width*.8);if(!small())return ext([...q,1,1,.9]);const yb=r.bottom+24,x=r.left+.2*r.width-(yb-r.top)*.2*r.width/r.height;q[4]=x+r.width*.8;q[5]=yb;q[6]=x;q[7]=yb;return[...q,1,1,1]},
  research(){if(small())return rest();const yb=Math.min(H+60,R($('.big')).bottom),l=y=>W*(.71-.125*y/H),r=y=>W*(.765-.1*y/H);if(yb<-80)return[l(-160),-160,r(-160),-160,r(-90),-90,l(-90),-90,0,1,.85];return[l(-160),-160,r(-160),-160,r(yb),yb,l(yb),yb,1,1,.85]},
  works(){const q=R(E.read),b=pick?R(pick):{left:W/2,width:0,top:0,height:0},x=b.left+b.width/2,y=b.top+b.height/2,ax=pick&&axis[pick.dataset.y];if(!ax)return rest();
@@ -169,10 +167,9 @@ document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!
 if(!G){intro=1;return}
 G.registerPlugin(ScrollTrigger,SplitText);lenis&&lenis.on('scroll',ScrollTrigger.update);
 const st={v:0};G.to(st,{v:1,duration:1.35,ease:'expo.out',onUpdate:()=>intro=st.v});
-G.from('.hero__photo',{filter:'brightness(.25)',duration:1.3,ease:'power2.out',clearProps:'filter'});
-G.from('.hero__front img',{filter:'brightness(.25)',duration:1.3,ease:'power2.out',clearProps:'filter'});
-G.fromTo('.name>span',{yPercent:18,clipPath:'polygon(0% -10%,0% -10%,0% 115%,0% 115%)'},{yPercent:0,clipPath:'polygon(-20% -10%,140% -10%,120% 115%,-20% 115%)',duration:1.05,stagger:.09,delay:.1,ease:'expo.out',clearProps:'all'});
-G.from('.en,.hero__row>*',{autoAlpha:0,y:14,duration:.7,stagger:.07,delay:.55,ease:'power3.out',clearProps:'all'});
+G.from('.hero__p',{autoAlpha:0,y:24,duration:1.1,delay:.1,ease:'power3.out',clearProps:'all'});
+
+G.from('.hero__t>*',{autoAlpha:0,y:16,duration:.9,stagger:.09,ease:'power3.out',clearProps:'all'});
 
 const mm=G.matchMedia();
 document.fonts.ready.then(()=>{
@@ -184,11 +181,11 @@ document.fonts.ready.then(()=>{
  G.from('.talk li,.qr',{autoAlpha:0,y:34,duration:.8,stagger:.13,ease:'expo.out',clearProps:'all',scrollTrigger:{trigger:'#talk',start:'top 78%',once:true}});
  G.fromTo('.vol',{'--ry':'26deg'},{'--ry':'-10deg',ease:'none',stagger:.02,scrollTrigger:{trigger:'#shelf',start:'top bottom',end:'bottom top',scrub:.6}});
  G.fromTo('.stagebox img',{yPercent:-7},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#lecture',start:'top bottom',end:'bottom top',scrub:true}});
- mm.add('(min-width:901px)',()=>{G.to('.hero__stage',{yPercent:9,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}});G.to('.hero h1',{yPercent:-14,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}})});
+
  measure();ScrollTrigger.refresh()});
 
-if(fine){const nm=$('.name'),qs=[G.quickTo(nm,'x',{duration:.9,ease:'power3'}),G.quickTo(nm,'y',{duration:.9,ease:'power3'})],stg=$$('.hero__stage').map(s=>G.quickTo(s,'x',{duration:1.2,ease:'power3'}));
- addEventListener('pointermove',e=>{if(scrollY>H)return;px=e.clientX/W-.5;py=e.clientY/H-.5;qs[0](px*-16);qs[1](py*-8);stg.forEach(f=>f(px*8))},{passive:true});
+if(fine){
+
  $$('[data-magnet]').forEach(b=>{const x=G.quickTo(b,'x',{duration:.5,ease:'power3'}),y=G.quickTo(b,'y',{duration:.5,ease:'power3'});b.addEventListener('pointermove',e=>{const r=R(b);x((e.clientX-r.left-r.width/2)*.18);y((e.clientY-r.top-r.height/2)*.28)});b.addEventListener('pointerleave',()=>{x(0);y(0)})});
  $$('.shelf li').forEach(l=>{const v=$('.vol',l);l.addEventListener('pointermove',e=>{const r=R(l);v.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*10)+'deg')});l.addEventListener('pointerleave',()=>v.style.setProperty('--rx','0deg'))})}
 })();
