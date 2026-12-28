@@ -101,8 +101,8 @@ function place(){if(!small()||!pick)return;const y=pick.dataset.y;for(const p of
 new ResizeObserver(()=>place()).observe(rb);
 // hold: the element that must stay where it is on the screen while the rows move
 function choose(b,focus,hold){if(!b)return;const el=small()&&hold,y0=el&&R(el).top;if(pick&&pick!==b){pick.classList.remove('on');pick.tabIndex=-1}pick=b;b.classList.add('on');b.tabIndex=0;for(const k in axis)axis[k].classList.toggle('on',k===b.dataset.y);if(focus)b.focus({preventScroll:true});
- const li=$('#pub-'+b.dataset.i),p=$('p',li).cloneNode(true),a=$('.src',p),aw=$('em',p);aw&&aw.remove();rd.u.hidden=!a;rd.u.style.display=a?'':'none';if(a){rd.u.href=a.href;a.remove()}
- rd.c.innerHTML=p.innerHTML;rd.y.textContent=li.closest('.yr').dataset.y;rd.t.textContent=b.dataset.t+($('em',li)?', 우수논문':'');rd.l.href='#pub-'+b.dataset.i;const l=live();rd.n.textContent=(l.indexOf(b)+1)+' / '+l.length;place();if(el){const d=R(el).top-y0;if(Math.abs(d)>1)window.lenis?lenis.scrollTo(scrollY+d,{immediate:true,force:true}):scrollBy({top:d,behavior:'instant'})}if(el){const o=R(rb).bottom-H+14;if(o>0){const by=Math.min(o,R(b).top-110);window.lenis?lenis.scrollTo(scrollY+by):scrollBy({top:by,behavior:calm?'instant':'smooth'})}}if(calm)tick()}
+ const li=$('#pub-'+b.dataset.i),p=$('p',li).cloneNode(true),a=$('.src',p),aw=$('em',p);aw&&aw.remove();rd.u.hidden=!a;rd.u.style.display=a?'':'none';if(a){rd.u.href=a.href;rd.u.innerHTML=a.innerHTML;a.remove()}
+ rd.c.innerHTML=p.innerHTML;rd.y.textContent=li.closest('.yr').dataset.y;rd.t.textContent=b.dataset.t+($('em',li)?', 우수논문':'');rd.l.href='#pub-'+b.dataset.i;const l=live(),ly=l.filter(p=>p.dataset.y===b.dataset.y);rd.n.textContent=(ly.indexOf(b)+1)+' / '+ly.length;$('#rP').disabled=$('#rF').disabled=l.length<2;place();if(el){const d=R(el).top-y0;if(Math.abs(d)>1)window.lenis?lenis.scrollTo(scrollY+d,{immediate:true,force:true}):scrollBy({top:d,behavior:'instant'})}if(el){const o=R(rb).bottom-H+14;if(o>0){const by=Math.min(o,R(b).top-110);window.lenis?lenis.scrollTo(scrollY+by):scrollBy({top:by,behavior:calm?'instant':'smooth'})}}if(calm)tick()}
 // until a visitor takes over, scrolling plays the timeline: one record per year
 let manual=calm;const tour=[2018,2019,2020,2021,2022,2023,2024,2025,2026].map(y=>{const g=pts.filter(p=>$('#pub-'+p.dataset.i).closest('.yr').dataset.y==y);return g.find(p=>p.dataset.i==='2')||g[g.length>>1]});
 function play(){if(manual||filt||small())return;const r=R(field);if(r.bottom<0||r.top>H)return;const w=R(E.works);if(w.height<H*1.8)return;const k=cl(-w.top/((w.height-H)*.86));const b=tour[Math.min(8,Math.floor(k*9))];if(b!==pick)choose(b)}
@@ -117,6 +117,7 @@ field.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDow
 const fb=$$('.works .filters button');fb.forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;fb.forEach(x=>x.setAttribute('aria-pressed',x===b));
  pts.forEach(p=>{const off=filt&&p.dataset.t!==filt;p.classList.toggle('off',off);p.toggleAttribute('disabled',off)});
  $('#list').classList.toggle('flt',!!filt);$$('.yr li').forEach(l=>l.hidden=!!filt&&l.dataset.t!==filt);$$('.yr').forEach(y=>{const n=$$('li:not([hidden])',y).length;y.hidden=!n;$('small',y).textContent=n+'건'});
+ for(const y in axis){const s=axis[y],n=live().filter(p=>p.dataset.y===y).length,em=$('em',s);em.dataset.all??=em.textContent;$('small',s).textContent=n+'건';em.textContent=filt?(n?filt+' '+n:'없음'):em.dataset.all;s.classList.toggle('zero',!n);const a=$('.tools a[data-y="'+y+'"]');a.hidden=!n;$('small',a).textContent=n}
  const l=live();choose(l.includes(pick)?pick:l[l.length-1]);measure();window.ScrollTrigger&&ScrollTrigger.refresh()}));
 rd.l.addEventListener('click',e=>{e.preventDefault();const li=$(rd.l.getAttribute('href')),yr=li.closest('.yr');go(li,-H*.35);$$('.hit').forEach(x=>x.classList.remove('hit'));li.classList.add('hit');li.focus({preventScroll:true})});
 
@@ -124,7 +125,7 @@ rd.l.addEventListener('click',e=>{e.preventDefault();const li=$(rd.l.getAttribut
 const relay=()=>{measure();window.ScrollTrigger&&ScrollTrigger.refresh();if(calm)tick()};
 function fold(box,open){const b=$('.more',box);if(!b)return;box.classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.textContent=open?'접기':b.dataset.l}
 $$('#tlist .row').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.tg').classList.toggle('open');b.setAttribute('aria-expanded',o);relay()}));
-$$('.more').forEach(b=>b.addEventListener('click',()=>{const box=b.closest('.py,.cols'),o=!box.classList.contains('open');fold(box,o);if(!o){const r=R(box);if(r.top<0)go(box,-70)}relay()}));
+$$('.more').forEach(b=>b.addEventListener('click',()=>{const box=b.closest('.py,.cols'),o=!box.classList.contains('open');fold(box,o);relay();if(o)$('.x a',box).focus({preventScroll:true});else go(b,-H*.6)}));
 
 /* ---------- rows the light can rest on: topics, all reported lectures ---------- */
 const sets={topics:$$('#tlist .row'),plist:$$('#plist li')};const boxes={topics:$('#topics'),plist:$('#plist')};let hover=null,hy=0,zid='top';
@@ -143,10 +144,11 @@ $$('.burger,.dock button').forEach(b=>b.addEventListener('click',()=>{toc.showMo
 let lenis=null;if(window.Lenis&&!calm&&fine){lenis=new Lenis({lerp:.13,wheelMultiplier:1});window.lenis=lenis}
 function go(el,off=0){const y=el===document.body?0:R(el).top+scrollY+off;lenis?lenis.scrollTo(y,{duration:1.1}):scrollTo({top:y,behavior:calm?'auto':'smooth'})}
 $$('a[href^="#"]').forEach(a=>{if(a===rd.l)return;a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();if(toc.open){toc.close();lenis&&lenis.start()}go(t);history.replaceState(null,'',a.getAttribute('href'));if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})})});
-function chrome(id){const y=scrollY;if(Math.abs(y-ny)>6){nav.classList.toggle('up',y>ny&&y>30);ny=y}nav.classList.toggle('solid',y>30);nav.classList.toggle('past',y>H*.72);
+function chrome(id){const y=scrollY;if(Math.abs(y-ny)>6){nav.classList.toggle('up',y>ny&&y>30);ny=y}nav.classList.toggle('solid',y>30);document.querySelector('meta[name=theme-color]').content=y>H*.9?'#070608':'#F2F4F7';nav.classList.toggle('past',y>H*.72);
  dock.classList.toggle('on',nav.classList.contains('up')&&y>H*.6);
  const m={works:'works',list:'works',topics:'lecture',plist:'press',courses:'lecture',openchat:'media'}[id]||id,v={list:'works',lecture:'topics',plist:'press'}[id]||id;
- links.forEach(a=>a.getAttribute('href')==='#'+m?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+ dock.classList.toggle('pre',['about','research','works','books'].includes(v));
+  links.forEach(a=>a.getAttribute('href')==='#'+m?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  tl.forEach(a=>{const on=a.getAttribute('href')==='#'+v;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on)where.textContent=a.textContent})}
 
 /* ---------- frame ---------- */
