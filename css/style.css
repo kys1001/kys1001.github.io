@@ -259,3 +259,5 @@ footer{flex-direction:column;gap:4px}
 @media (max-width:900px),(max-aspect-ratio:1/1){.dock a+a,.dock.pre .dt+a{margin-left:15px}.dock button{padding-left:6px}}
 @media (min-width:601px) and (max-width:900px),(min-width:601px) and (max-aspect-ratio:1/1){.talk{max-width:none}}
 @media (max-width:600px){.newbk{grid-template-columns:44vw minmax(0,1fr)}.newbk>div{display:contents}.newbk .bt{display:contents}.newbk .bt strong{align-self:center}.newbk .bt span,.newbk .bm,.newbk .go{grid-column:1/-1}.newbk .go,.newbk .bm{margin-top:0}}
+@media (min-width:601px) and (max-width:900px),(min-width:601px) and (max-aspect-ratio:1/1){.shelf{margin-top:64px}.shelf .book{height:34vw}.shelf .vol{width:21.5vw}.newbk{grid-template-columns:28vw minmax(0,1fr)}}
+@media (min-width:901px) and (max-width:1180px) and (min-aspect-ratio:1/1){.shelf .book{height:26vw}.shelf .vol{width:16.5vw}.newbk{grid-template-columns:20vw minmax(0,1fr)}}

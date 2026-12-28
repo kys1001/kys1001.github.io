@@ -147,9 +147,9 @@ $$('a[href^="#"]').forEach(a=>{if(a===rd.l)return;a.addEventListener('click',e=>
 function chrome(id){const y=scrollY;if(Math.abs(y-ny)>6){nav.classList.toggle('up',y>ny&&y>30);ny=y}nav.classList.toggle('solid',y>30);document.querySelector('meta[name=theme-color]').content=y>H*.9?'#070608':'#F2F4F7';nav.classList.toggle('past',y>H*.72);
  dock.classList.toggle('on',nav.classList.contains('up')&&y>H*.6);
  const m={works:'works',list:'works',topics:'lecture',plist:'press',courses:'lecture',openchat:'media'}[id]||id,v={list:'works',lecture:'topics',plist:'press'}[id]||id;
- dock.classList.toggle('pre',['about','research','works','books'].includes(v));
+ dock.classList.toggle('pre',v!=='topics');
   links.forEach(a=>a.getAttribute('href')==='#'+m?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
- tl.forEach(a=>{const on=a.getAttribute('href')==='#'+v;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on)where.textContent=a.textContent})}
+ tl.forEach(a=>{const on=a.getAttribute('href')==='#'+v;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on){let s=v==='press'?'강연 보도':a.textContent;if(id==='list'&&small()){const c=$$('.yr:not([hidden])').filter(q=>R(q).top<150).pop();if(c)s=c.dataset.y+'년 실적'}if(where.textContent!==s)where.textContent=s}})}
 
 /* ---------- frame ---------- */
 let zone='';
