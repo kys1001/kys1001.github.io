@@ -60,11 +60,8 @@ const pose={
  lecture(){const r=R(E.stage),s=small();if(s){const y=R(E.say).top-6;return[-60,y+7,-60,y,W+60,y-26,W+60,y-6,1,1,1]}const h=s?R(E.say).top-r.top+6:r.height*.94,k=(s?.2:.17)*W/h,x=(f,y)=>W*f-(y-r.top)*k,[f,g]=[.93,1.1],t=Math.max(-60,r.top+h*.05),u=Math.max(-60,r.top+h*.01),b=r.top+h;return[x(f,t),t,x(g,u),u,x(g,b),b,x(f,b),b,1,1,0]},
  topics(k='topics'){const b=act[k],r=b?R(b):{top:H*.4,height:76,bottom:H*.4+76},c=r.top+r.height/2,f=small()?.47:.36;
   return b&&b===hover?[-60,r.bottom,-60,r.top,W+40,c-r.height*f,W+40,c+r.height*f,1,1,1]:[-60,r.bottom+1.5,-60,r.bottom-2.5,W+40,r.bottom-1.5,W+40,r.bottom+.5,1,1,1]},
- big(){const b=act.big;if(small()&&b){const q=R($('.bar',b)),e=q.left+q.width*b.style.getPropertyValue('--n')/500;return[-60,q.bottom,-60,q.top,e,q.top,e-5,q.bottom,1,1,1]}
-  const r=b?R(b):{top:H*.4,height:112},w=b?+b.style.getPropertyValue('--n')/500*W*(small()?.96:.94):W;return[-60,r.top+r.height-5,-60,r.top+5,w,r.top+5,w-(small()?26:34),r.top+r.height-5,1,1,1]},
  plist(){return pose.topics('plist')},
  press(){const r=R(E.hall),h=r.height;return small()?[-60,r.top-h*.02,-60,r.top-h*.13,W+60,r.top+h*.02,W+60,r.top+h*.27,.85,1,.8]:[-60,r.top,-60,r.top-h*.12,W+60,r.top+h*.04,W+60,r.top+h*.32,.85,1,.8]},
- places(){return rest()},
  courses(){return rest()},
  media(){return rest()},
  openchat(){if(small())return rest();const r=R(E.talk);return[...lean(r,.62,r.width*.42),1,1,.9]},
@@ -74,25 +71,25 @@ const pose={
 // run both ends well past the screen so a turning beam never shows a cut end
 const ext=(q,f=.4,g=.6)=>{const w0=Math.hypot(q[0]-q[2],q[1]-q[3]),w1=Math.hypot(q[4]-q[6],q[5]-q[7]);if(w0<w1)f=Math.min(f,.8*w0/(w1-w0));else if(w1<w0)g=Math.min(g,.8*w1/(w0-w1));
  const [ax,ay,bx,by,cx,cy,dx,dy]=q;return[ax+(ax-dx)*f,ay+(ay-dy)*f,bx+(bx-cx)*f,by+(by-cy)*f,cx+(cx-bx)*g,cy+(cy-by)*g,dx+(dx-ax)*g,dy+(dy-ay)*g,q[8],q[9],q[10]]};
-for(const k of['list','books','press','places','courses','media','openchat']){const f=pose[k];pose[k]=()=>ext(f())}
-const zones=['top','about','research','works','list','books','lecture','topics','press','big','plist','places','courses','media','openchat','contact'].map(id=>({id,el:$('#'+(id==='big'?'big5':id))}));
-let cur=null,lastY=scrollY,tops=[],zw=1;
+for(const k of['list','books','press','courses','media','openchat']){const f=pose[k];pose[k]=()=>ext(f())}
+const zones=['top','about','research','works','list','books','lecture','topics','press','plist','courses','media','openchat','contact'].map(id=>({id,el:$('#'+id)}));
+let cur=null,lastY=scrollY,tops=[];
 const measure=()=>{tops=zones.map(z=>R(z.el).top+scrollY)};
 new ResizeObserver(()=>measure()).observe(document.body);
 // screen heights between which the light leaves the previous section and lands on this one
-const win=id=>({works:small()?[.82,.5]:[.6,.25],list:[.34,.04],lecture:[.62,.25],topics:[.74,.52],press:[.6,.2],big:[.66,.42],plist:[.6,.4],places:[.7,.4]}[id]||[.82,.4]);
+const win=id=>({works:small()?[.82,.5]:[.6,.25],list:[.34,.04],lecture:[.62,.25],topics:[.74,.52],press:[.6,.2],plist:[.6,.4]}[id]||[.82,.4]);
 // between these the light goes out and comes back, so it never rests on something it does not mean
-const CUT=/^(works|list|lecture|topics|big|plist|places|openchat|contact)$/;
+const CUT=/^(works|list|lecture|topics|plist|courses|openchat|contact)$/;
 function target(){
  const y=scrollY;let i=0;for(let k=1;k<zones.length;k++){const v=win(zones[k].id);if(tops[k]-y<H*(calm?(v[0]+v[1])/2:v[0]))i=k}
- zid=zones[i].id;zw=1;const hk=hover&&Object.keys(sets).find(k=>sets[k].includes(hover));if(hk){zid=hk;return{q:pose[hk](),id:hk}}
+ zid=zones[i].id;const hk=hover&&Object.keys(sets).find(k=>sets[k].includes(hover));if(hk){zid=hk;return{q:pose[hk](),id:hk}}
  let q=pose[zid]();
- if(i&&!calm){const v=win(zones[i].id),w=ss((H*v[0]-(tops[i]-y))/(H*(v[0]-v[1])));zw=w;if(w<1){const o=pose[zones[i-1].id]();if(CUT.test(zid)){q=(w<.5?o:q).slice();q[8]*=Math.abs(2*w-1)}else q=q.map((v,k)=>mix(o[k],v,w))}}
+ if(i&&!calm){const v=win(zones[i].id),w=ss((H*v[0]-(tops[i]-y))/(H*(v[0]-v[1])));if(w<1){const o=pose[zones[i-1].id]();if(CUT.test(zid)){q=(w<.5?o:q).slice();q[8]*=Math.abs(2*w-1)}else q=q.map((v,k)=>mix(o[k],v,w))}}
  return{q,id:zones[i].id}}
 function draw(t){
  const y=scrollY,dy=y-lastY;lastY=y;readRow();let T=target();if(calm){readRow();T=target()}
  if(!cur||calm)cur=T.q.slice();
- else{const k=.17;for(let i=0;i<11;i++){if(i<8&&i%2&&/works|topics|press|big|plist|about|research|lecture|openchat|contact|top/.test(T.id))cur[i]-=dy;cur[i]+=(T.q[i]-cur[i])*k}}
+ else{const k=.17;for(let i=0;i<11;i++){if(i<8&&i%2&&/works|topics|press|plist|about|research|lecture|openchat|contact|top/.test(T.id))cur[i]-=dy;cur[i]+=(T.q[i]-cur[i])*k}}
  if(ok){gl.uniform2f(U.uR,cv.width,cv.height);gl.uniform1f(U.uD,dpr);gl.uniform2fv(U.uQ,cur.slice(0,8));gl.uniform3f(U.uK,cur[8],cur[9],cur[10]);gl.uniform1f(U.uT,calm?4:t/1000);gl.uniform1f(U.uM,calm?0:y*.12);gl.drawArrays(gl.TRIANGLES,0,3)}
  else{const c=cur;cv.style.clipPath=`polygon(${c[0]}px ${c[1]}px,${c[2]}px ${c[3]}px,${c[4]}px ${c[5]}px,${c[6]}px ${c[7]}px)`;cv.style.opacity=c[8]}}
 
@@ -127,16 +124,15 @@ rd.l.addEventListener('click',e=>{e.preventDefault();const li=$(rd.l.getAttribut
 const relay=()=>{measure();window.ScrollTrigger&&ScrollTrigger.refresh();if(calm)tick()};
 function fold(box,open){const b=$('.more',box);if(!b)return;box.classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.textContent=open?'접기':b.dataset.l}
 $$('#tlist .row').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.tg').classList.toggle('open');b.setAttribute('aria-expanded',o);relay()}));
-$$('.more').forEach(b=>b.addEventListener('click',()=>{const box=b.closest('.py,.cols,.wg'),o=!box.classList.contains('open');fold(box,o);if(!o){const r=R(box);if(r.top<0)go(box,-70)}relay()}));
+$$('.more').forEach(b=>b.addEventListener('click',()=>{const box=b.closest('.py,.cols'),o=!box.classList.contains('open');fold(box,o);if(!o){const r=R(box);if(r.top<0)go(box,-70)}relay()}));
 
-/* ---------- rows the light can rest on: topics, the five largest lectures, all reported lectures ---------- */
-const sets={topics:$$('#tlist .row'),big:$$('#big5 li'),plist:$$('#plist li')};const boxes={topics:$('#topics'),big:$('#big5'),plist:$('#plist')};let hover=null,hy=0,zid='top';
-const hit=t=>t.closest('#tlist')?t.closest('.row'):t.closest('li');$$('#tlist,#big5 ol,#plist').forEach(u=>{u.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'){hover=hit(e.target);hy=scrollY}});u.addEventListener('pointerleave',()=>hover=null);u.addEventListener('focusin',e=>{hover=hit(e.target);hy=scrollY});u.addEventListener('focusout',()=>hover=null);u.addEventListener('click',e=>{hover=hit(e.target);hy=scrollY});if(calm)for(const t of['pointerover','pointerleave','focusin','focusout','click'])u.addEventListener(t,()=>tick())});let reading=null;
+/* ---------- rows the light can rest on: topics, all reported lectures ---------- */
+const sets={topics:$$('#tlist .row'),plist:$$('#plist li')};const boxes={topics:$('#topics'),plist:$('#plist')};let hover=null,hy=0,zid='top';
+const hit=t=>t.closest('#tlist')?t.closest('.row'):t.closest('li');$$('#tlist,#plist').forEach(u=>{u.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'){hover=hit(e.target);hy=scrollY}});u.addEventListener('pointerleave',()=>hover=null);u.addEventListener('focusin',e=>{hover=hit(e.target);hy=scrollY});u.addEventListener('focusout',()=>hover=null);u.addEventListener('click',e=>{hover=hit(e.target);hy=scrollY});if(calm)for(const t of['pointerover','pointerleave','focusin','focusout','click'])u.addEventListener(t,()=>tick())});let reading=null;
 function readRow(){if(hover&&Math.abs(scrollY-hy)>60)hover=null;let at=null;
  for(const k in sets){const s=sets[k],box=R(boxes[k]);if(box.bottom<-H||box.top>H*2)continue;
   let b=hover&&s.includes(hover)?hover:null;if(!b){let m=1e9;for(const r of s){const q=R(r);if(!q.height)continue;const d=Math.abs(q.top+q.height/2-H*.46);if(d<m){m=d;b=r}}}act[k]=b;if(k===zid)at=b}
- const lit=hover||(zid==='big'?at:null),rd1=hover||zid==='big'?null:at;if(rd1!==reading){reading&&reading.classList.remove('now');rd1&&rd1.classList.add('now');reading=rd1}
- $('#big5').classList.toggle('on',zid==='big'&&zw>.8);
+ const lit=hover,rd1=hover?null:at;if(rd1!==reading){reading&&reading.classList.remove('now');rd1&&rd1.classList.add('now');reading=rd1}
  if(lit!==row){row&&row.classList.remove('lit');lit&&lit.classList.add('lit');row=lit}}
 const sb=$$('#plist .filters button');sb.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.s;sb.forEach(x=>x.setAttribute('aria-pressed',x===b));$('#plist').classList.toggle('flt',!!f);sets.plist.forEach(l=>l.hidden=!!f&&l.dataset.s!==f);
  $$('.py').forEach(y=>{const n=$$('li:not([hidden])',y).length;y.hidden=!n;$('small',y).textContent=n+'건'});relay()}));
@@ -149,7 +145,7 @@ function go(el,off=0){const y=el===document.body?0:R(el).top+scrollY+off;lenis?l
 $$('a[href^="#"]').forEach(a=>{if(a===rd.l)return;a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();if(toc.open){toc.close();lenis&&lenis.start()}go(t);history.replaceState(null,'',a.getAttribute('href'));if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})})});
 function chrome(id){const y=scrollY;if(Math.abs(y-ny)>6){nav.classList.toggle('up',y>ny&&y>30);ny=y}nav.classList.toggle('solid',y>30);nav.classList.toggle('past',y>H*.72);
  dock.classList.toggle('on',nav.classList.contains('up')&&y>H*.6);
- const m={works:'works',list:'works',topics:'lecture',big:'press',plist:'press',places:'press',courses:'lecture',openchat:'media'}[id]||id,v={list:'works',lecture:'topics',big:'press',plist:'press'}[id]||id;
+ const m={works:'works',list:'works',topics:'lecture',plist:'press',courses:'lecture',openchat:'media'}[id]||id,v={list:'works',lecture:'topics',plist:'press'}[id]||id;
  links.forEach(a=>a.getAttribute('href')==='#'+m?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  tl.forEach(a=>{const on=a.getAttribute('href')==='#'+v;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on)where.textContent=a.textContent})}
 
