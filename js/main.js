@@ -63,6 +63,7 @@ const pose={
  plist(){return pose.topics('plist')},
  press(){const r=R(E.hall),h=r.height;return small()?[-60,r.top-h*.02,-60,r.top-h*.13,W+60,r.top+h*.02,W+60,r.top+h*.27,.85,1,.8]:[-60,r.top,-60,r.top-h*.12,W+60,r.top+h*.04,W+60,r.top+h*.32,.85,1,.8]},
  courses(){return rest()},
+ lumio(){return[...rest().slice(0,8),0,1,0]},
  media(){return rest()},
  openchat(){if(small())return rest();const r=R(E.talk);return[...lean(r,.62,r.width*.42),1,1,.9]},
  contact(){const r=R(E.low);if(small()){const y=r.top,t=Math.max(-100,R(E.end).top);return[-20,t+W*.1,W+20,t,W+20,y+2,-20,y+r.height*.13+2,1,1,1]}
@@ -72,14 +73,14 @@ const pose={
 const ext=(q,f=.4,g=.6)=>{const w0=Math.hypot(q[0]-q[2],q[1]-q[3]),w1=Math.hypot(q[4]-q[6],q[5]-q[7]);if(w0<w1)f=Math.min(f,.8*w0/(w1-w0));else if(w1<w0)g=Math.min(g,.8*w1/(w0-w1));
  const [ax,ay,bx,by,cx,cy,dx,dy]=q;return[ax+(ax-dx)*f,ay+(ay-dy)*f,bx+(bx-cx)*f,by+(by-cy)*f,cx+(cx-bx)*g,cy+(cy-by)*g,dx+(dx-ax)*g,dy+(dy-ay)*g,q[8],q[9],q[10]]};
 for(const k of['list','books','press','courses','media','openchat']){const f=pose[k];pose[k]=()=>ext(f())}
-const zones=['top','about','research','works','list','books','lecture','topics','press','plist','courses','media','openchat','contact'].map(id=>({id,el:$('#'+id)}));
+const zones=['top','about','research','works','list','books','lecture','topics','press','plist','courses','lumio','media','openchat','contact'].map(id=>({id,el:$('#'+id)}));
 let cur=null,lastY=scrollY,tops=[];
 const measure=()=>{tops=zones.map(z=>R(z.el).top+scrollY)};
 new ResizeObserver(()=>measure()).observe(document.body);
 // screen heights between which the light leaves the previous section and lands on this one
 const win=id=>({works:small()?[.82,.5]:[.6,.25],list:[.34,.04],lecture:[.62,.25],topics:[.74,.52],press:[.6,.2],plist:[.6,.4]}[id]||[.82,.4]);
 // between these the light goes out and comes back, so it never rests on something it does not mean
-const CUT=/^(works|list|lecture|topics|plist|courses|openchat|contact)$/;
+const CUT=/^(works|list|lecture|topics|plist|courses|lumio|openchat|contact)$/;
 function target(){
  const y=scrollY;let i=0;for(let k=1;k<zones.length;k++){const v=win(zones[k].id);if(tops[k]-y<H*(calm?(v[0]+v[1])/2:v[0]))i=k}
  zid=zones[i].id;const hk=hover&&Object.keys(sets).find(k=>sets[k].includes(hover));if(hk){zid=hk;return{q:pose[hk](),id:hk}}
@@ -177,7 +178,8 @@ document.fonts.ready.then(()=>{
  tl.fromTo('.pt .ray',{clipPath:'inset(0% -9px 100% -9px)'},{clipPath:'inset(0% -9px 0% -9px)',duration:.9,ease:'expo.out',stagger:{each:.014}},0).from('.pt>.g',{autoAlpha:0,duration:.3,stagger:{each:.014},clearProps:'opacity,visibility'},.22);
  tl.eventCallback('onComplete',()=>G.set('.pt .ray',{clearProps:'clipPath'}));
  G.from('.talk li,.qr',{autoAlpha:0,y:34,duration:.8,stagger:.13,ease:'expo.out',clearProps:'all',scrollTrigger:{trigger:'#talk',start:'top 78%',once:true}});
- G.fromTo('.vol',{'--ry':'26deg'},{'--ry':'-10deg',ease:'none',stagger:.02,scrollTrigger:{trigger:'#shelf',start:'top bottom',end:'bottom top',scrub:.6}});
+ G.from('#steps .bar',{scaleY:0,scaleX:small()?0:1,transformOrigin:'0 100%',duration:1.1,stagger:.12,ease:'expo.out',clearProps:'all',scrollTrigger:{trigger:'#steps',start:'top 82%',once:true}});
+  G.fromTo('.vol',{'--ry':'26deg'},{'--ry':'-10deg',ease:'none',stagger:.02,scrollTrigger:{trigger:'#shelf',start:'top bottom',end:'bottom top',scrub:.6}});
  G.fromTo('.stagebox img',{yPercent:-7},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#lecture',start:'top bottom',end:'bottom top',scrub:true}});
 
  measure();ScrollTrigger.refresh()});
