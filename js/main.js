@@ -59,7 +59,7 @@ const pose={
  books(){return rest()},
  lecture(){const r=R(E.stage),s=small();if(s){const y=R(E.say).top-6;return[-60,y+7,-60,y,W+60,y-26,W+60,y-6,1,1,1]}const h=s?R(E.say).top-r.top+6:r.height*.94,k=(s?.2:.17)*W/h,x=(f,y)=>W*f-(y-r.top)*k,[f,g]=[.93,1.1],t=Math.max(-60,r.top+h*.05),u=Math.max(-60,r.top+h*.01),b=r.top+h;return[x(f,t),t,x(g,u),u,x(g,b),b,x(f,b),b,1,1,0]},
  topics(k='topics'){const b=act[k],r=b?R(b):{top:H*.4,height:76,bottom:H*.4+76},c=r.top+r.height/2,f=small()?.47:.36;
-  return b&&b===hover?[-60,r.bottom,-60,r.top,W+40,c-r.height*f,W+40,c+r.height*f,1,1,1]:[-60,r.bottom+1.5,-60,r.bottom-2.5,W+40,r.bottom-1.5,W+40,r.bottom+.5,1,1,1]},
+  return b&&b===hover&&b.getAttribute('aria-expanded')!=='true'?[-60,r.bottom,-60,r.top,W+40,c-r.height*f,W+40,c+r.height*f,1,1,1]:[-60,r.bottom+1.5,-60,r.bottom-2.5,W+40,r.bottom-1.5,W+40,r.bottom+.5,small()&&!(b&&b.getAttribute('aria-expanded')==='true')?.42:1,1,1]},
  plist(){return pose.topics('plist')},
  press(){const r=R(E.hall),h=r.height;return small()?[-60,r.top-h*.02,-60,r.top-h*.13,W+60,r.top+h*.02,W+60,r.top+h*.27,.85,1,.8]:[-60,r.top,-60,r.top-h*.12,W+60,r.top+h*.04,W+60,r.top+h*.32,.85,1,.8]},
  courses(){return rest()},
@@ -109,7 +109,7 @@ let manual=calm;const tour=[2018,2019,2020,2021,2022,2023,2024,2025,2026].map(y=
 function play(){if(manual||filt||small())return;const r=R(field);if(r.bottom<0||r.top>H)return;const w=R(E.works);if(w.height<H*1.8)return;const k=cl(-w.top/((w.height-H)*.86));const b=tour[Math.min(8,Math.floor(k*9))];if(b!==pick)choose(b)}
 field.addEventListener('pointerdown',()=>manual=true);field.addEventListener('keydown',()=>manual=true);field.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.target.closest('.pt'))manual=true});
 // a point answers within a generous radius; a year label answers with its first record. A click holds the choice until the pointer leaves the section
-const near=e=>{const t=e.target.closest('.pt');if(t)return t;const s=e.target.closest('.axis span');if(s&&e.clientX-R(field).left<(small()?56:1e4))return live().find(p=>p.dataset.y===s.dataset.y);let m=44,b=null;for(const p of live()){const q=R(p),d=Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2);if(d<m){m=d;b=p}}return b};
+const near=e=>{const t=e.target.closest('.pt');if(t&&(!e.detail||small()))return t;const s=e.target.closest('.axis span');if(s&&e.clientX-R(field).left<(small()?56:1e4))return live().find(p=>p.dataset.y===s.dataset.y);let m=44,b=null;for(const p of live()){const q=R(p),d=Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2);if(d<m){m=d;b=p}}return b||t};
 let pin=false,hv=0;field.addEventListener('pointerover',e=>{clearTimeout(hv);const b=e.target.closest('.pt');if(b&&e.pointerType==='mouse'&&!pin)hv=setTimeout(()=>choose(b),80)});E.works.addEventListener('pointerleave',()=>{pin=false;clearTimeout(hv)});
 const step=d=>{manual=pin=true;const l=live(),i=l.indexOf(pick);choose(l[(i+d+l.length)%l.length],false,rb)};$('#rP').addEventListener('click',()=>step(-1));$('#rF').addEventListener('click',()=>step(1));
 field.addEventListener('focusin',e=>{const b=e.target.closest('.pt');if(b&&b!==pick)choose(b,false,b)});
@@ -117,8 +117,8 @@ field.addEventListener('click',e=>{const b=near(e);if(b){manual=pin=true;clearTi
 field.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key],l=live(),i=l.indexOf(pick);let n=null;if(d)n=l[(i+d+l.length)%l.length];if(e.key==='Home')n=l[0];if(e.key==='End')n=l[l.length-1];if(n){e.preventDefault();choose(n,true,n)}});
 const fb=$$('.works .filters button');fb.forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;fb.forEach(x=>x.setAttribute('aria-pressed',x===b));
  pts.forEach(p=>{const off=filt&&p.dataset.t!==filt;p.classList.toggle('off',off);p.toggleAttribute('disabled',off)});
- $('#list').classList.toggle('flt',!!filt);$$('.yr li').forEach(l=>l.hidden=!!filt&&l.dataset.t!==filt);$$('.yr').forEach(y=>{const n=$$('li:not([hidden])',y).length;y.hidden=!n;$('small',y).textContent=n+'건'});
- for(const y in axis){const s=axis[y],n=live().filter(p=>p.dataset.y===y).length,em=$('em',s);em.dataset.all??=em.textContent;$('small',s).textContent=n+'건';em.textContent=filt?(n?filt+' '+n:'없음'):em.dataset.all;s.classList.toggle('zero',!n);const a=$('.tools a[data-y="'+y+'"]');a.hidden=!n;$('small',a).textContent=n}
+ $('#list').classList.toggle('flt',!!filt);$$('.yr li').forEach(l=>l.hidden=!!filt&&l.dataset.t!==filt);$$('.gp').forEach(g=>g.hidden=!!filt&&g.dataset.t!==filt);$$('.yr').forEach(y=>{const n=$$('li:not([hidden])',y).length;y.hidden=!n;$('small',y).textContent=n+'건'});
+ for(const y in axis){const s=axis[y],n=live().filter(p=>p.dataset.y===y).length,em=$('em',s);em.dataset.all??=em.textContent;$('small',s).textContent=n+'건';em.textContent=filt?(n?filt+' '+n:'없음'):em.dataset.all;s.classList.toggle('zero',!n);$$('a[data-y="'+y+'"]').forEach(a=>{a.hidden=!n;$('small',a).textContent=n+'건'})}
  const l=live();choose(l.includes(pick)?pick:l[l.length-1]);measure();window.ScrollTrigger&&ScrollTrigger.refresh()}));
 rd.l.addEventListener('click',e=>{e.preventDefault();const li=$(rd.l.getAttribute('href')),yr=li.closest('.yr');go(li,-H*.35);$$('.hit').forEach(x=>x.classList.remove('hit'));li.classList.add('hit');li.focus({preventScroll:true})});
 
@@ -141,20 +141,23 @@ const sb=$$('#plist .filters button');sb.forEach(b=>b.addEventListener('click',(
 
 /* ---------- nav, scroll ---------- */
 const nav=$('#nav'),links=$$('#menu a'),dock=$('#dock'),where=$('#where'),toc=$('#toc'),tl=$$('#toc nav a');let ny=scrollY;
-$$('.burger,.dock button').forEach(b=>b.addEventListener('click',()=>{toc.showModal();lenis&&lenis.stop()}));toc.addEventListener('close',()=>lenis&&lenis.start());toc.addEventListener('click',e=>{if(e.target===toc)toc.close()});
+$$('.burger,.dock .tb').forEach(b=>b.addEventListener('click',()=>{toc.showModal();lenis&&lenis.stop()}));toc.addEventListener('close',()=>lenis&&lenis.start());toc.addEventListener('click',e=>{if(e.target===toc)toc.close()});
+// inside the long list the section name becomes a year picker
+const yp=$('#yp'),years=o=>{yp.hidden=!o;where.setAttribute('aria-expanded',o)};where.addEventListener('click',()=>years(yp.hidden));yp.addEventListener('click',e=>{if(e.target.closest('a'))years(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!yp.hidden){years(false);where.focus()}});document.addEventListener('pointerdown',e=>{if(!yp.hidden&&!e.target.closest('#yp,#where'))years(false)});
 let lenis=null;if(window.Lenis&&!calm&&fine){lenis=new Lenis({lerp:.13,wheelMultiplier:1});window.lenis=lenis}
 function go(el,off=0){const y=el===document.body?0:R(el).top+scrollY+off;lenis?lenis.scrollTo(y,{duration:1.1}):scrollTo({top:y,behavior:calm?'auto':'smooth'})}
-$$('a[href^="#"]').forEach(a=>{if(a===rd.l)return;a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();if(toc.open){toc.close();lenis&&lenis.start()}go(t);history.replaceState(null,'',a.getAttribute('href'));if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})})});
-function chrome(id){const y=scrollY;if(Math.abs(y-ny)>6){nav.classList.toggle('up',y>ny&&y>30);ny=y}nav.classList.toggle('solid',y>30);document.querySelector('meta[name=theme-color]').content=y>H*.9?'#070608':'#F2F4F7';nav.classList.toggle('past',y>H*.72);
+$$('a[href^="#"]').forEach(a=>{if(a===rd.l)return;a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();if(toc.open){toc.close();lenis&&lenis.start()}go(t,t.classList.contains('yr')?-(dock.offsetHeight+24):0);history.replaceState(null,'',a.getAttribute('href'));if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})})});
+function chrome(id){const y=scrollY;if(Math.abs(y-ny)>6){nav.classList.toggle('up',y>ny&&y>30||id==='list');ny=y}if(id==='list')nav.classList.add('up');nav.classList.toggle('solid',y>30);document.querySelector('meta[name=theme-color]').content=y>H*.9?'#070608':'#F2F4F7';nav.classList.toggle('past',y>H*.72);
  dock.classList.toggle('on',nav.classList.contains('up')&&y>H*.6);
  const m={works:'works',list:'works',topics:'lecture',plist:'press',courses:'lecture',openchat:'media'}[id]||id,v={list:'works',lecture:'topics',plist:'press'}[id]||id;
- dock.classList.toggle('pre',v!=='topics');
+ dock.classList.toggle('pre',id!=='topics');
   links.forEach(a=>a.getAttribute('href')==='#'+m?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
- tl.forEach(a=>{const on=a.getAttribute('href')==='#'+v;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on){let s=v==='press'?'강연 보도':a.textContent;if(id==='list'&&small()){const c=$$('.yr:not([hidden])').filter(q=>R(q).top<150).pop();if(c)s=c.dataset.y+'년 실적'}if(where.textContent!==s)where.textContent=s}})}
+ tl.forEach(a=>{const on=a.getAttribute('href')==='#'+v;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on){let s=a.dataset.w||a.textContent;where.disabled=id!=='list';if(where.disabled||!dock.classList.contains('on'))years(false);if(id==='list'){const c=$$('.yr:not([hidden])').filter(q=>R(q).top<150).pop();if(c)s=c.dataset.y+'년 실적';$$('a',yp).forEach(q=>c&&q.dataset.y===c.dataset.y?q.setAttribute('aria-current','true'):q.removeAttribute('aria-current'))}if(where.textContent!==s)where.textContent=s}})}
 
 /* ---------- frame ---------- */
 let zone='';
-function tick(t=0){play();draw(t);const z=(()=>{let i=0;for(let k=1;k<zones.length;k++)if(tops[k]-scrollY<H*.5)i=k;return zones[i].id})();if(z!==zone||Math.abs(scrollY-ny)>6||nav.classList.contains('solid')!==(scrollY>30)){zone=z;chrome(z)}}
+function tick(t=0){play();draw(t);const z=(()=>{let i=0;for(let k=1;k<zones.length;k++)if(tops[k]-scrollY<H*.28)i=k;return zones[i].id})();if(z!==zone||Math.abs(scrollY-ny)>6||nav.classList.contains('solid')!==(scrollY>30)){zone=z;chrome(z)}}
 const cw=()=>nav.style.setProperty('--cw',$('.nav__cta').offsetWidth+'px');cw();document.fonts.ready.then(cw);addEventListener('resize',cw);
 size();measure();choose(pts.find(p=>p.dataset.i==='2'));
 addEventListener('resize',()=>{size();place();measure();if(calm)tick()});new ResizeObserver(()=>{measure();if(calm)tick()}).observe(document.body);
